@@ -1,25 +1,88 @@
-const br=document.getElementById('br');
-br.onclick=()=>{const on=br.getAttribute('aria-pressed')!=='true';br.setAttribute('aria-pressed',on);document.body.classList.toggle('show-braille',on)};
-const board=document.getElementById('board'),msg=document.getElementById('msg'),start=board.innerHTML;
-const hints=['Hint 1 of 5, the idea: look at how little room the black king has.','Hint 2 of 5: its own rook and pawns are boxing it in.','Hint 3 of 5: you only need one piece, and it can jump.','Hint 4 of 5: the knight wants to reach the f file.','Hint 5 of 5: move the knight from g5 to f7.'];
-let from=null,n=0,done=false;
-const at=s=>board.querySelector(`[data-sq="${s}"]`);
-const clear=()=>{board.querySelectorAll('[aria-pressed]').forEach(b=>b.removeAttribute('aria-pressed'));from=null};
-board.onclick=e=>{const b=e.target.closest('button');if(!b||done)return;const s=b.dataset.sq;
- if(b.querySelector('svg.w')){const again=from===s;clear();if(!again){from=s;b.setAttribute('aria-pressed','true');msg.textContent=`Selected ${s}. Now pick a square.`}else msg.textContent='Selection cleared.';return}
- if(!from){msg.textContent='Select a white piece first.';return}
- if(!(LEGAL[from]||[]).includes(s)){msg.textContent=`That piece cannot move to ${s}. Try another square.`;return}
- if(from==='g5'&&s==='f7'){const a=at(from),name=b.getAttribute('aria-label');b.innerHTML=a.innerHTML;a.innerHTML='';b.setAttribute('aria-label',`${s}, white knight`);a.setAttribute('aria-label',`${from}, empty`);done=true;clear();msg.textContent='Checkmate. That is a smothered mate, and you found it. Now imagine what else we could figure out together.';return}
- msg.textContent=`${from} to ${s} is a legal move, but it is not mate. Try again.`;clear()};
-document.getElementById('hint').onclick=()=>{msg.textContent=done?'Already solved. Press Reset to play again.':hints[Math.min(n++,4)]};
-document.getElementById('reset').onclick=()=>{board.innerHTML=start;from=null;n=0;done=false;msg.textContent='White to move.'};
-const roles=['founder','data science student','UI/UX designer','film photographer','chess player','basketball player'];
-const role=document.getElementById('role'),pause=document.getElementById('pause');
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- let i=0,len=roles[0].length,dir=-1,timer;
- const tick=()=>{len+=dir;role.textContent=roles[i].slice(0,len);let wait=dir>0?85:45;
-  if(dir>0&&len===roles[i].length){dir=-1;wait=1600}else if(dir<0&&len===0){dir=1;i=(i+1)%roles.length;wait=300}
-  timer=setTimeout(tick,wait)};
- timer=setTimeout(tick,1600);pause.hidden=false;
- pause.onclick=()=>{if(timer){clearTimeout(timer);timer=0;role.textContent=roles[i];len=roles[i].length;dir=-1;pause.textContent='Resume typing'}else{pause.textContent='Pause typing';tick()}};
-}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// reveal
+if(!calm&&'IntersectionObserver'in window){document.documentElement.classList.add('js');
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.05});
+ $$('.reveal').forEach(e=>io.observe(e));
+ const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);const el=e.target,end=+el.dataset.count,dec=(el.dataset.count.split('.')[1]||'').length,t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/1200);el.textContent=(el.dataset.pre||'')+(end*(1-(1-k)**3)).toFixed(dec)+(el.dataset.suf||'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
+ $$('[data-count]').forEach(e=>co.observe(e))}
+// card spotlight
+$$('.card').forEach(c=>c.onpointermove=e=>{const r=c.querySelector('.art').getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')});
+// cursor ring
+if(!calm&&matchMedia('(pointer:fine)').matches){const d=document.createElement('div');d.id='dot';d.hidden=true;document.body.append(d);let x=0,y=0,cx=0,cy=0;
+ addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;if(d.hidden){cx=x;cy=y;d.hidden=false}d.classList.toggle('on',!!e.target.closest('a,button'))});
+ (function f(){cx+=(x-cx)*.2;cy+=(y-cy)*.2;d.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(f)})()}
+// terminal
+const term=$('#term'),out=$('#out'),cmd=$('#cmd');
+const go={home:'/',work:'/work/',about:'/about/',contact:'/contact/',brightstart:'/work/brightstart/',nvda:'/work/nvda/',chessblitz:'/work/chessblitz/',transit:'/work/transit/',enerjee:'/work/enerjee/',phishing:'/work/phishing/'};
+const say=t=>{out.textContent+=t+'\n';out.scrollTop=out.scrollHeight};
+const open_=()=>{if(!term.open){term.showModal();cmd.focus()}};
+$('#openterm').onclick=open_;
+addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.matches('input')){e.preventDefault();open_()}});
+$('#closeterm').onclick=()=>term.close();
+$('#termform').onsubmit=e=>{e.preventDefault();const v=cmd.value.trim().toLowerCase();cmd.value='';if(!v)return;say('$ '+v);
+ if(v==='help')say('ls, open <name>, whoami, skills, sudo hire saanvi, clear');
+ else if(v==='ls')say(Object.keys(go).join('  '));
+ else if(v.startsWith('open ')&&Object.hasOwn(go,v.slice(5)))location.href=go[v.slice(5)];
+ else if(v==='whoami')say('A curious recruiter, hopefully.');
+ else if(v==='skills')say('python  sql  pytorch  hugging-face  scikit-learn  fastapi  nlp  ocr');
+ else if(v==='sudo hire saanvi'){say('Permission granted. Opening contact page...');setTimeout(()=>location.href=go.contact,900)}
+ else if(v==='clear')out.textContent='';
+ else say('Command not found: '+v+'. Type help to see what works.')};
+// typed line
+const t=$('#typed');
+if(t&&!calm){const L=['fine-tuning narration models for young readers','teaching a screen reader to read unlabeled icons','turning Stockfish evaluations into plain English','mapping job access by transit with R5','forecasting solar, wind, hydro and demand'];
+ let i=0,n=L[0].length,d=-1,h=setTimeout(tick,1800);const b=$('#pause');b.hidden=false;
+ function tick(){n+=d;t.textContent=L[i].slice(0,n);let w=d>0?45:20;if(d>0&&n>=L[i].length){d=-1;w=1800}else if(d<0&&n<=0){d=1;i=(i+1)%L.length;w=250}h=setTimeout(tick,w)}
+ b.onclick=()=>{if(h){clearTimeout(h);h=0;t.textContent=L[i];n=L[i].length;d=-1;b.textContent='Resume typing'}else{b.textContent='Pause typing';tick()}}}
+// hero network
+const c=$('#net');
+if(c){const g=c.getContext('2d');let W,H,P=[],m={x:-999,y:-999};
+ const size=()=>{const r=c.getBoundingClientRect(),k=devicePixelRatio||1;W=r.width;H=r.height;c.width=W*k;c.height=H*k;g.setTransform(k,0,0,k,0,0);P=Array.from({length:Math.min(110,W*H/11000|0)},()=>({x:Math.random()*W,y:Math.random()*H,u:(Math.random()-.5)*.35,v:(Math.random()-.5)*.35}));draw()};
+ function draw(){g.clearRect(0,0,W,H);for(let i=0;i<P.length;i++){const a=P[i],fade=a.x<W*.6?.3:1;g.fillStyle=`rgba(255,255,255,${.7*fade})`;g.fillRect(a.x-1.5,a.y-1.5,3,3);
+  for(const b of [...P.slice(i+1),m]){const q=Math.hypot(a.x-b.x,a.y-b.y),R=b===m?200:120;if(q<R){g.strokeStyle=`rgba(255,255,255,${(1-q/R)*.35*fade})`;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}}}
+ function step(){for(const p of P){p.x+=p.u;p.y+=p.v;if(p.x<0||p.x>W)p.u*=-1;if(p.y<0||p.y>H)p.v*=-1}draw();requestAnimationFrame(step)}
+ addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();m={x:e.clientX-r.left,y:e.clientY-r.top}});addEventListener('resize',size);size();if(!calm)step()}
+// BrightStart: read aloud
+const story=$('#story');
+if(story){const words=story.textContent.trim().split(/\s+/);story.innerHTML=words.map(w=>`<span>${w}</span>`).join(' ');const s=$$('#story span');let h;
+ const stop=()=>{clearInterval(h);s.forEach(x=>x.className='');speechSynthesis?.cancel()};
+ $('#play').onclick=()=>{stop();let i=0;const rate=+$('#pace').value;if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(words.join(' '));u.rate=rate;speechSynthesis.speak(u)}
+  const lit=()=>{s.forEach((x,j)=>x.className=j===i?'on':'');if(i++>=s.length)stop()};lit();h=setInterval(lit,380/rate)};
+ $('#stop').onclick=stop}
+// NVDA demo
+const mode=$('#mode');
+if(mode){let on=false;mode.onclick=()=>{on=!on;mode.setAttribute('aria-pressed',on);$('#read').textContent=on?'Labels on. Select an icon again.':'Labels off. Select an icon.'};
+ $$('.toolbar button').forEach(b=>b.onclick=()=>$('#read').textContent='Screen reader says: '+(on?`"${b.dataset.name}, button"`:'"button, unlabeled"'));
+ const B='⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠧⠺⠭⠽⠵',inp=$('#brin');
+ const conv=()=>$('#brout').textContent=[...inp.value.toLowerCase()].map(ch=>{const k=ch.charCodeAt(0)-97;return k>=0&&k<26?B[k]:ch===' '?' ':''}).join('')||'Type some letters.';
+ inp.oninput=conv;conv()}
+// transit
+const q=$('#swap');
+if(q){const set=v=>{$$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#jobs').textContent=v==='hi'?'36.2K':'2.3K';$('#bar').style.setProperty('--w',v==='hi'?'100%':'6.4%')};$$('[data-v]').forEach(b=>b.onclick=()=>set(b.dataset.v))}
+// energy toy
+const sun=$('#sun');
+if(sun){const draw=()=>{const s=+sun.value,w=+$('#wind').value,hy=+$('#hydro').value;let sup='',dem='',short=0;
+  for(let h=0;h<24;h++){const d=55+20*Math.exp(-((h-20)**2)/8)+12*Math.exp(-((h-10)**2)/10);const p=s*Math.max(0,Math.sin((h-6)/12*Math.PI))+w*(.7+.3*Math.cos(h/3))+hy;if(p<d)short++;const x=h*(600/23);sup+=`${x},${240-Math.min(p,160)*1.45} `;dem+=`${x},${240-d*1.45} `}
+  $('#sup').setAttribute('points',sup);$('#dem').setAttribute('points',dem);$('#verdict').textContent=short?`Supply falls short of demand in ${short} of 24 hours. Add more of a source.`:'Supply covers demand in all 24 hours.'};
+ ['sun','wind','hydro'].forEach(i=>$('#'+i).oninput=draw);draw()}
+// phishing rules
+const url=$('#url');
+if(url){const check=()=>{const v=url.value.trim(),f=[];if(!v){$('#verdict').textContent='Type a web address to check it.';return}
+  let host=v.replace(/^[a-z]+:\/\//i,'').split(/[\/?#]/)[0].split('@').pop().split(':')[0];
+  if(/^\d+(\.\d+){3}$/.test(host))f.push('uses a raw IP address');if(v.includes('@'))f.push('has an @ symbol');if(v.length>=54)f.push('is unusually long');if(host.includes('-'))f.push('has a dash in the domain');if(!/^\d+(\.\d+){3}$/.test(host)&&host.split('.').filter(x=>x!=='www').length>3)f.push('stacks many subdomains');if(host.includes('https'))f.push('puts "https" inside the domain name');
+  $('#verdict').textContent=f.length?`${f.length} warning sign${f.length>1?'s':''}: this address ${f.join(', ')}.`:'None of these six warning signs found. That does not prove it is safe.'};
+ url.oninput=check;check()}
+// chess
+const board=$('#board');
+if(board){const msg=$('#msg'),start=board.innerHTML,hints=['Hint 1 of 5, the idea: look at how little room the black king has.','Hint 2 of 5: its own rook and pawns box it in.','Hint 3 of 5: one piece is enough, and it can jump.','Hint 4 of 5: the knight wants the f file.','Hint 5 of 5: move the knight from g5 to f7.'];
+ let from=null,n=0,done=false;const at=s=>board.querySelector(`[data-sq="${s}"]`),clr=()=>{$$('#board [aria-pressed]').forEach(b=>b.removeAttribute('aria-pressed'));from=null};
+ board.onclick=e=>{const b=e.target.closest('button');if(!b||done)return;const s=b.dataset.sq;
+  if(b.querySelector('svg.w')){const again=from===s;clr();if(!again){from=s;b.setAttribute('aria-pressed','true');msg.textContent=`Selected ${s}. Now pick a square.`}else msg.textContent='Selection cleared.';return}
+  if(!from){msg.textContent='Select a white piece first.';return}
+  if(!(LEGAL[from]||[]).includes(s)){msg.textContent=`That piece cannot move to ${s}. Try another square.`;return}
+  if(from==='g5'&&s==='f7'){const a=at(from);b.innerHTML=a.innerHTML;a.innerHTML='';b.setAttribute('aria-label',s+', white knight');a.setAttribute('aria-label','g5, empty');done=true;clr();msg.textContent='Checkmate. That is a smothered mate.';return}
+  msg.textContent=`${from} to ${s} is legal, but it is not mate. Try again.`;clr()};
+ $('#hint').onclick=()=>msg.textContent=done?'Already solved. Press Reset to play again.':hints[Math.min(n++,4)];
+ $('#reset').onclick=()=>{board.innerHTML=start;from=null;n=0;done=false;msg.textContent='White to move.'}}

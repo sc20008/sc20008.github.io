@@ -5,7 +5,7 @@ html{scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-text-size-adjust:100
 body{background:var(--bg);color:var(--ink);font:400 clamp(1rem,.3vw + .95rem,1.15rem)/1.65 Body,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
 .mono,input{font-family:Mono,ui-monospace,monospace;font-variant-numeric:slashed-zero;font-feature-settings:"zero" 1}
 a{color:inherit;text-underline-offset:.2em}:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-.w{max-width:1200px;margin:auto;padding-inline:clamp(20px,5vw,56px)}.mute{color:var(--mute)}
+div.w,main.w{max-width:1200px;margin:auto;padding-inline:clamp(20px,5vw,56px)}.mute{color:var(--mute)}
 .skip{position:absolute;left:-999rem}.skip:focus{left:12px;top:12px;z-index:30;background:#000;padding:.5rem 1rem}
 nav{position:sticky;top:12px;z-index:20;width:max-content;max-width:calc(100% - 24px);margin:12px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem;padding:.4rem;background:rgb(19 17 24/.94);border:1px solid var(--line);border-radius:999px}
 nav a{text-decoration:none;white-space:nowrap;padding:.3rem .9rem;border-radius:999px;font-weight:600;font-size:.95rem}nav a:hover{background:var(--accent);color:#000}.logo{background:var(--accent);color:#000}
@@ -88,4 +88,20 @@ html.cur,html.cur *{cursor:none!important}
 #ptr span{position:absolute;left:18px;top:20px;white-space:nowrap;font:600 .8rem Body,sans-serif;background:var(--accent);color:#000;border:1.5px solid #000;border-radius:4px 12px 12px 12px;padding:0 .55rem}
 .off{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.chips li{white-space:normal}
 @media(max-width:52rem){.off{grid-template-columns:minmax(0,1fr)}nav a{padding:.2rem .6rem;font-size:.85rem}.cg,.bg,.club,.wins{grid-template-columns:minmax(0,1fr)}.wins{gap:1.5rem;padding-inline:.5rem}}
+
+/* project rows share one top and one bottom edge */
+.proj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:2.5rem}.proj>header{grid-column:1}.pg{display:contents}.words{grid-column:1;margin-top:1.5rem}.words>h4:first-child{margin-top:0}
+.proj .demo{grid-column:2;grid-row:1/span 2;display:flex;flex-direction:column;justify-content:center;min-width:0}#board{width:100%;max-width:26rem;align-self:center}
+.index{list-style:none;margin-bottom:1rem;border-top:1px solid var(--line)}.index li{border-bottom:1px solid var(--line)}
+.index a{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) 8rem;gap:1rem;align-items:baseline;padding:.8rem .75rem;text-decoration:none;transition:background .2s,color .2s}
+.index b{font:700 1.25rem Head,sans-serif;color:var(--c)}.index span{color:var(--mute);font-size:.95rem}.index em{font:normal .85rem Mono,monospace;color:var(--mute);text-align:right}
+.index a:hover,.index a:focus-visible{background:var(--c);color:#000}.index a:hover *,.index a:focus-visible *{color:#000}
+#off{padding-block:3.5rem}#off h2{font-size:2.25rem;margin-bottom:.5rem}#off .intro{font-size:1rem;margin-top:0}
+#off .off{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.25rem;align-items:stretch}#off .off article{grid-column:auto;padding:1rem;border-radius:18px;border-width:1.5px;font-size:.9rem;min-width:0}
+#off h3{font-size:1.1rem;margin-bottom:.15rem}#hoop,#scene,#off .sample{display:block;width:100%;height:auto;aspect-ratio:12/7;margin-top:.75rem;border-radius:12px}#scene{object-fit:cover}
+#off .sample{display:grid;place-content:center;background:var(--bg);font-size:4rem;line-height:1}
+#off .btn{min-height:2rem;padding:0 .75rem;font-size:.8rem}#off .bar{gap:.35rem;margin-top:.6rem}#off label{font-size:.8rem;margin-top:.5rem}#snap{margin-top:.6rem}
+#off .note,#off .scorebar .out{font-size:.8rem;margin-top:.5rem;min-height:1.4em}.scorebar{gap:.5rem}#roll{min-height:0;gap:.35rem;margin-top:.5rem}#off .swatches button{width:2rem;height:2rem;border-width:2px}
+@media(max-width:60rem){#off .off{grid-template-columns:minmax(0,24rem);justify-content:center}}
+@media(max-width:52rem){.proj{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.proj .demo{grid-column:1;grid-row:auto;margin-top:1.5rem}.index a{grid-template-columns:minmax(0,1fr);gap:0}.index em{text-align:left}}
 </style></head><body><main class="w" style="padding-block:6rem"><h2>Page not found</h2><p>That page has moved. Everything is on the home page now.</p><div class="bar"><a class="btn fill" href="/">Go home</a></div></main></body></html>

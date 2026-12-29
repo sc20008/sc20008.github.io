@@ -36,14 +36,6 @@ if(t&&!calm){const L=['fine-tuning narration models for young readers','teaching
  let i=0,n=L[0].length,d=-1,h=setTimeout(tick,1800);const b=$('#pause');b.hidden=false;
  function tick(){n+=d;t.textContent=L[i].slice(0,n);let w=d>0?45:20;if(d>0&&n>=L[i].length){d=-1;w=1800}else if(d<0&&n<=0){d=1;i=(i+1)%L.length;w=250}h=setTimeout(tick,w)}
  b.onclick=()=>{if(h){clearTimeout(h);h=0;t.textContent=L[i];n=L[i].length;d=-1;b.textContent='Resume typing'}else{b.textContent='Pause typing';tick()}}}
-// hero network
-const c=$('#net');
-if(c){const g=c.getContext('2d');let W,H,P=[],m={x:-999,y:-999};
- const size=()=>{const r=c.getBoundingClientRect(),k=devicePixelRatio||1;W=r.width;H=r.height;c.width=W*k;c.height=H*k;g.setTransform(k,0,0,k,0,0);P=Array.from({length:Math.min(110,W*H/11000|0)},()=>({x:Math.random()*W,y:Math.random()*H,u:(Math.random()-.5)*.35,v:(Math.random()-.5)*.35}));draw()};
- function draw(){g.clearRect(0,0,W,H);for(let i=0;i<P.length;i++){const a=P[i],fade=a.x<W*.6?.3:1;g.fillStyle=`rgba(255,255,255,${.7*fade})`;g.fillRect(a.x-1.5,a.y-1.5,3,3);
-  for(const b of [...P.slice(i+1),m]){const q=Math.hypot(a.x-b.x,a.y-b.y),R=b===m?200:120;if(q<R){g.strokeStyle=`rgba(255,255,255,${(1-q/R)*.35*fade})`;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}}}
- function step(){for(const p of P){p.x+=p.u;p.y+=p.v;if(p.x<0||p.x>W)p.u*=-1;if(p.y<0||p.y>H)p.v*=-1}draw();requestAnimationFrame(step)}
- addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();m={x:e.clientX-r.left,y:e.clientY-r.top}});addEventListener('resize',size);size();if(!calm)step()}
 // BrightStart: read aloud
 const story=$('#story');
 if(story){const words=story.textContent.trim().split(/\s+/);story.innerHTML=words.map(w=>`<span>${w}</span>`).join(' ');const s=$$('#story span');let h;
@@ -86,3 +78,43 @@ if(board){const msg=$('#msg'),start=board.innerHTML,hints=['Hint 1 of 5, the ide
   msg.textContent=`${from} to ${s} is legal, but it is not mate. Try again.`;clr()};
  $('#hint').onclick=()=>msg.textContent=done?'Already solved. Press Reset to play again.':hints[Math.min(n++,4)];
  $('#reset').onclick=()=>{board.innerHTML=start;from=null;n=0;done=false;msg.textContent='White to move.'}}
+
+// pictures made from my photo
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+const pixels=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);return g.getImageData(0,0,w,h).data};
+const lum=(d,i)=>(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255;
+const face=$('#face');
+if(face)load('/img/cut.png').then(img=>{
+ const W=360,H=450,k=Math.min(2,devicePixelRatio||1),g=face.getContext('2d');face.width=W*k;face.height=H*k;g.setTransform(k,0,0,k,0,0);
+ const step=3,cols=W/step,rows=Math.floor(H/step),d=pixels(img,cols,rows),P=[];
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const i=(y*cols+x)*4;if(d[i+3]<128)continue;const l=Math.pow(lum(d,i),.9);
+  P.push({hx:x*step+1.5,hy:y*step+1.5,x:calm?x*step+1.5:Math.random()*W,y:calm?y*step+1.5:Math.random()*H,u:0,v:0,s:.9+l*2,a:.22+l*.78})}
+ let m={x:-999,y:-999},run=false;
+ const draw=()=>{g.clearRect(0,0,W,H);for(const p of P){g.globalAlpha=p.a;g.fillStyle='#fff';g.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}g.globalAlpha=1};
+ const step_=()=>{let moving=0;for(const p of P){const dx=p.x-m.x,dy=p.y-m.y,q=Math.hypot(dx,dy);if(q<60&&q>0){const f=(60-q)/60*3;p.u+=dx/q*f;p.v+=dy/q*f}
+   p.u+=(p.hx-p.x)*.025;p.v+=(p.hy-p.y)*.025;p.u*=.84;p.v*=.84;p.x+=p.u;p.y+=p.v;moving+=Math.abs(p.u)+Math.abs(p.v)}
+  draw();if(moving>2)requestAnimationFrame(step_);else run=false};
+ const go_=()=>{if(!run&&!calm){run=true;requestAnimationFrame(step_)}};
+ face.onpointermove=face.onpointerdown=e=>{const r=face.getBoundingClientRect();m={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};go_()};
+ face.onpointerleave=face.onpointerup=()=>{m={x:-999,y:-999};go_()};
+ $('#scatter').onclick=()=>{for(const p of P){p.u+=(Math.random()-.5)*40;p.v+=(Math.random()-.5)*40}go_()};
+ if(calm){draw();$('#scatter').hidden=true}else go_()});
+// about: photo against machine view
+const art_=$('#seen');
+if(art_)load('/img/cut.png').then(img=>{
+ const W=720,H=900,g=art_.getContext('2d');art_.width=W;art_.height=H;
+ const paint=mode=>{g.fillStyle='#060606';g.fillRect(0,0,W,H);g.fillStyle='#fff';
+  if(mode==='ascii'){const c=90,r=75,d=pixels(img,c,r),ramp='.:-=+*#%@';g.font='11px Mono,monospace';g.textBaseline='top';
+   for(let y=0;y<r;y++)for(let x=0;x<c;x++){const i=(y*c+x)*4;if(d[i+3]>127)g.fillText(ramp[Math.min(8,lum(d,i)*11|0)],x*8,y*12)}}
+  else{const c=120,r=152,d=pixels(img,c,r),bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+   for(let y=0;y<r;y++)for(let x=0;x<c;x++){const i=(y*c+x)*4;if(d[i+3]>127&&Math.min(1,.08+lum(d,i)*1.25)>(bayer[y%4*4+x%4]+.5)/16){g.beginPath();g.arc(x*6+(x>>1)*0+3,y*5.92+3,2.2,0,7);g.fill()}}}
+  $('#seen-label').textContent=mode==='ascii'?'As text characters':'As braille-style dots'};
+ $$('[data-mode]').forEach(b=>b.onclick=()=>{$$('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));paint(b.dataset.mode)});
+ document.fonts.ready.then(()=>paint('ascii'))});
+const sl=$('#slide');if(sl)sl.oninput=()=>$('.compare').style.setProperty('--cut',sl.value+'%');
+// exploded view
+const ex=$('#explode');if(ex){const set=()=>$('.stack').style.setProperty('--gap',ex.value);ex.oninput=set;set()}
+// stretchy button
+$$('.goo').forEach(a=>{if(calm)return;const blob=a.querySelector('i.drop');
+ a.onpointermove=e=>{const r=a.getBoundingClientRect();blob.style.transform=`translate(${(e.clientX-r.left-r.width/2)*1.1}px,${(e.clientY-r.top-r.height/2)*2.2}px)`};
+ a.onpointerleave=()=>blob.style.transform=''});

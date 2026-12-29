@@ -127,6 +127,8 @@ h2+.big{margin-top:1.25rem}
 .plate{font-size:1.8rem}
 
 .hero #face{width:min(100%,26rem,calc((100svh - 14rem) * .8));min-width:0}@media(max-width:52rem){.hero #face{width:min(100%,26rem)}}
+.goo>span{display:none}.goo{background:#fff;overflow:visible;z-index:6}
+#tendril{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;fill:#fff}
 </style></head><body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap"><a class="logo" href="/">Saanvi Chhabra</a><nav aria-label="Main"><a href="/work/">Work</a><a href="/about/">About</a><a href="/contact/" aria-current="page">Contact</a><button class="btn mono" type="button" id="openterm">&gt;_ Terminal</button></nav></div></header>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter></svg><main id="main"><div class="wrap page-head" style="min-height:60vh"><h1>Let us build<br>something.</h1><p class="big mute">I am looking for data science, ML and AI internships, and I like hearing about accessibility work.</p><a class="goo" href="mailto:saanvipchhabra@berkeley.edu"><span aria-hidden="true"><i></i><i class="drop"></i></span>Say hello</a><p class="big"><a href="mailto:saanvipchhabra@berkeley.edu">saanvipchhabra<wbr>@berkeley.edu</a></p><div class="actions"><a class="btn primary" href="/Saanvi-Chhabra-Resume.pdf">Resume (PDF)</a><a class="btn" href="https://linkedin.com/in/saanvipc">LinkedIn</a><a class="btn" href="https://github.com/sc20008">GitHub</a></div></div></main>
@@ -252,4 +254,9 @@ const ex=$('#explode');if(ex){const set=()=>$('.stack').style.setProperty('--gap
 $$('.goo').forEach(a=>{if(calm)return;const blob=a.querySelector('i.drop');
  a.onpointermove=e=>{const r=a.getBoundingClientRect();blob.style.transform=`translate(${(e.clientX-r.left-r.width/2)*1.1}px,${(e.clientY-r.top-r.height/2)*2.2}px)`};
  a.onpointerleave=()=>blob.style.transform=''});
-</script></body></html>
+</script><svg id="tendril" aria-hidden="true"><path/></svg><script>(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||!matchMedia('(pointer:fine)').matches)return;
+const b=document.querySelector('.goo'),p=document.querySelector('#tendril path');let x=0,y=0,tx=0,ty=0,on=false;
+addEventListener('pointermove',e=>{const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(e.clientX-cx,e.clientY-cy);on=d<200;tx=on?e.clientX:cx;ty=on?e.clientY:cy});
+(function f(){const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;if(!on){tx=cx;ty=cy}x+=(tx-x)*.18;y+=(ty-y)*.18;
+const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy);if(d<r.height/2){p.setAttribute('d','')}else{const nx=-dy/d,ny=dx/d,w=22,n=5,mx=cx+dx*.55+nx*14*Math.sin(performance.now()/260),my=cy+dy*.55+ny*14*Math.sin(performance.now()/260);
+p.setAttribute('d',`M${cx+nx*w} ${cy+ny*w}Q${mx+nx*3} ${my+ny*3} ${x+nx*n} ${y+ny*n}A${n} ${n} 0 0 0 ${x-nx*n} ${y-ny*n}Q${mx-nx*3} ${my-ny*3} ${cx-nx*w} ${cy-ny*w}Z`)}requestAnimationFrame(f)})()})();</script></body></html>

@@ -252,4 +252,7 @@ const ex=$('#explode');if(ex){const set=()=>$('.stack').style.setProperty('--gap
 $$('.goo').forEach(a=>{if(calm)return;const blob=a.querySelector('i.drop');
  a.onpointermove=e=>{const r=a.getBoundingClientRect();blob.style.transform=`translate(${(e.clientX-r.left-r.width/2)*1.1}px,${(e.clientY-r.top-r.height/2)*2.2}px)`};
  a.onpointerleave=()=>blob.style.transform=''});
-</script></body></html>
+</script><script>(()=>{const s=document.querySelector('.stack'),r=document.getElementById('explode');if(!s||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+let manual=false;r.addEventListener('input',()=>manual=true);
+const f=()=>{if(manual)return;const b=s.getBoundingClientRect(),k=Math.max(0,Math.min(1,(innerHeight-b.top)/(innerHeight*.9)));r.value=20+k*85;s.style.setProperty('--gap',r.value)};
+addEventListener('scroll',f,{passive:true});f()})();</script></body></html>

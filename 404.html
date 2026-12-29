@@ -55,4 +55,37 @@ input[type=text]{width:100%;min-height:3rem;margin-top:.5rem;background:var(--bg
 .compare canvas,.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.compare img{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}.compare::after{content:"";position:absolute;top:0;bottom:0;left:var(--cut);width:3px;margin-left:-1.5px;background:var(--pink)}
 #tendril{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;fill:#000}#hello .btn.fill{position:relative;z-index:6}
 @media(max-width:52rem){.sg{grid-template-columns:minmax(0,1fr)}}
+
+.kick{font:400 .9rem Mono,monospace;color:var(--accent);margin-bottom:.75rem}h2{text-transform:none}
+#berkeley{background:#003262;--accent:#fdb515;--c:#fdb515;--mute:#d5e2f0}#hello .kick{color:#000}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem;align-items:start}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:32px;padding:1.25rem}.log{display:flex;flex-direction:column;gap:.5rem;height:22rem;overflow-y:auto}
+.log p{max-width:85%;padding:.6rem 1rem;border-radius:20px;background:#2a2633;align-self:flex-start;border-bottom-left-radius:6px}.log p:first-child{margin-top:auto}.log .me{align-self:flex-end;background:var(--accent);color:#000;border-radius:20px 20px 6px 20px}
+.asks{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.asks button{font:600 .9rem Body,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--accent);border-radius:999px;padding:.45rem .85rem;cursor:pointer}.asks button:hover{background:var(--accent);color:#000}
+.bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;align-items:center}#berkeley h2{font-size:clamp(3rem,7.6vw,6.5rem);color:var(--accent);text-transform:uppercase;line-height:.9;margin-bottom:1.5rem}
+.deg{font:400 clamp(1.4rem,2.6vw,2.2rem)/1.3 Head,sans-serif}.deg strong{display:block;box-shadow:inset 0 -.35em #fdb51566;width:fit-content;font-family:Head,sans-serif}
+.globe{display:grid;justify-items:center}#globe{width:min(100%,27rem);aspect-ratio:1;touch-action:pan-y;cursor:grab}.globe p{font-size:.875rem;color:var(--mute)}
+.hl,.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.25rem;margin-top:2.5rem}.hl>div{border:2px solid #fdb515;border-radius:24px;padding:1.5rem}.big{font:700 clamp(2.5rem,5vw,4rem)/1.1 Head,sans-serif;color:#fdb515}
+.terms h3{font-size:1.5rem}.terms .chips{margin-top:.75rem}
+figure img{display:block;width:100%;height:auto}figcaption{font:400 .875rem Mono,monospace;padding-top:.5rem}
+.club{display:grid;grid-template-columns:minmax(0,2.33fr) minmax(0,1fr);gap:1.25rem;margin-top:2.5rem;align-items:end}.club img{border-radius:20px}
+.tilt{transition:transform .25s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.wins{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:2rem;align-items:center;padding-block:1rem 3.5rem;max-width:52rem;margin:auto}
+.wins figure{background:#fff;color:#111;padding:.75rem .75rem 1rem;border-radius:8px;rotate:-3deg}.wins figure+figure{rotate:2.5deg}
+.hack{text-align:center;padding-block:1rem 4rem}.hack h3{font-size:clamp(2rem,4vw,3rem);color:var(--coral)}
+#ring{--w:30rem;position:relative;height:calc(var(--w) * .667 + 3rem);overflow:hidden;perspective:1400px;margin-top:1rem;touch-action:pan-y;cursor:grab}
+.spin{position:absolute;left:50%;top:1.5rem;width:var(--w);height:calc(var(--w) * .667);margin-left:calc(var(--w) / -2);transform-style:preserve-3d;transform:translateZ(calc(var(--w) * -.52)) rotateY(var(--a,0deg));transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.spin figure{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden;background:#000;border:2px solid var(--coral)}.spin img{height:100%;object-fit:cover;pointer-events:none}.spin figcaption{display:none}
+#cap{min-height:3.3em;margin-top:.5rem}
+.times .btn{min-height:2.5rem;padding:0 1rem}.race{margin-top:1.25rem}.race dt{font-size:.9rem;margin-top:1rem}.race dd{display:flex;align-items:center;gap:.75rem}.race i{display:block;height:1.6rem;width:20%;min-width:4px;border-radius:6px;background:var(--c);transition:width .8s cubic-bezier(.2,.8,.2,1)}.race b{font:400 1rem Mono,monospace;white-space:nowrap}
+.court{grid-column:1/-1}#hoop{display:block;width:100%;aspect-ratio:12/7;margin-top:1rem;border-radius:16px;background:#1b1622;touch-action:none}
+.scorebar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}.scorebar .out{margin:.75rem 0 0;min-height:1.7em}
+#scene{width:100%;height:auto;border-radius:14px;margin-top:1rem;transition:filter .3s}#roll{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin-top:1rem;min-height:3rem}#roll img{width:100%;background:#fff;padding:3px 3px 10px;rotate:-2deg}#roll img:nth-child(even){rotate:2deg}#snap{margin-top:1rem}
+footer{padding-block:2rem 3rem}footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}.sign{font:700 1.25rem Head,sans-serif}footer a{margin-right:1rem}
+html.cur,html.cur *{cursor:none!important}
+#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+#ptr{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:0}#ptr svg{display:block;width:24px;height:24px;fill:var(--accent);stroke:#000;stroke-width:1.6;transition:scale .15s}#ptr.down svg{scale:.75}
+#ptr span{position:absolute;left:18px;top:20px;white-space:nowrap;font:600 .8rem Body,sans-serif;background:var(--accent);color:#000;border:1.5px solid #000;border-radius:4px 12px 12px 12px;padding:0 .55rem}
+.off{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.chips li{white-space:normal}
+@media(max-width:52rem){.off{grid-template-columns:minmax(0,1fr)}nav a{padding:.2rem .6rem;font-size:.85rem}.cg,.bg,.club,.wins{grid-template-columns:minmax(0,1fr)}.wins{gap:1.5rem;padding-inline:.5rem}}
 </style></head><body><main class="w" style="padding-block:6rem"><h2>Page not found</h2><p>That page has moved. Everything is on the home page now.</p><div class="bar"><a class="btn fill" href="/">Go home</a></div></main></body></html>
